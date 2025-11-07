@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cmd /c del *.class)",
+      "Bash(rm:*)",
+      "Read(//c//**)",
+      "Bash(\"/c/Program Files/Java/jdk-21/bin/javac\" -cp ojdbc11.jar *.java)",
+      "Bash(export PATH=\"/c/Program Files/Java/jdk-21/bin:$PATH\")",
+      "Bash(\"/c/Program Files/Java/jdk-21/bin/javac\" -cp ojdbc11.jar C:UsershpDownloadsfms_ProductLedgerReport.java)",
+      "Bash(\"/c/Program Files/Java/jdk-21/bin/javac\" -cp ojdbc11.jar \"C:/Users/hp/Downloads/fms_/MainWindow.java\")",
+      "Bash(dir:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

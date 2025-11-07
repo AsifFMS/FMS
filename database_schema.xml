@@ -1,0 +1,972 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<database>
+    <schema name="C##FMS_OWNER" description="Financial Management System Database Schema">
+
+        <!-- ========================================
+             COMPANIES TABLE
+             ======================================== -->
+        <table name="companies">
+            <description>Master table for company information</description>
+            <columns>
+                <column name="comp_code" type="VARCHAR2(20)" primary_key="true" nullable="false">
+                    <description>Unique company code identifier</description>
+                </column>
+                <column name="comp_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Company name</description>
+                </column>
+                <column name="address" type="VARCHAR2(200)">
+                    <description>Company address</description>
+                </column>
+                <column name="phone" type="VARCHAR2(20)">
+                    <description>Company contact phone number</description>
+                </column>
+                <column name="email" type="VARCHAR2(100)">
+                    <description>Company email address</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>Username who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation timestamp</description>
+                </column>
+            </columns>
+        </table>
+
+        <!-- ========================================
+             USERS TABLE
+             ======================================== -->
+        <table name="users">
+            <description>System users and authentication</description>
+            <columns>
+                <column name="user_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique user identifier</description>
+                </column>
+                <column name="username" type="VARCHAR2(50)" unique="true" nullable="false">
+                    <description>Unique username for login</description>
+                </column>
+                <column name="password" type="VARCHAR2(100)" nullable="false">
+                    <description>User password (hashed)</description>
+                </column>
+                <column name="full_name" type="VARCHAR2(100)">
+                    <description>User's full name</description>
+                </column>
+                <column name="email" type="VARCHAR2(100)">
+                    <description>User email address</description>
+                </column>
+                <column name="role" type="VARCHAR2(20)" default="USER">
+                    <description>User role (ADMIN/USER)</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Account creation date</description>
+                </column>
+            </columns>
+            <sequences>
+                <sequence name="seq_users" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             USER PERMISSIONS TABLE
+             ======================================== -->
+        <table name="user_permissions">
+            <description>User-specific permissions and access control</description>
+            <columns>
+                <column name="permission_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique permission record identifier</description>
+                </column>
+                <column name="username" type="VARCHAR2(50)" nullable="false">
+                    <description>Username this permission applies to</description>
+                </column>
+                <column name="permission_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Name of the permission granted</description>
+                </column>
+                <column name="granted_by" type="VARCHAR2(50)">
+                    <description>User who granted this permission</description>
+                </column>
+                <column name="granted_date" type="DATE" default="SYSDATE">
+                    <description>Date permission was granted</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_user_perm" column="username" references_table="users" references_column="username"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_user_permissions" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             CUSTOMERS TABLE
+             ======================================== -->
+        <table name="customers">
+            <description>Customer master data</description>
+            <columns>
+                <column name="cust_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique customer identifier</description>
+                </column>
+                <column name="cust_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Customer code</description>
+                </column>
+                <column name="cust_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Customer name</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code this customer belongs to</description>
+                </column>
+                <column name="address" type="VARCHAR2(200)">
+                    <description>Customer address</description>
+                </column>
+                <column name="city" type="VARCHAR2(50)">
+                    <description>Customer city</description>
+                </column>
+                <column name="phone" type="VARCHAR2(20)">
+                    <description>Customer phone number</description>
+                </column>
+                <column name="route" type="VARCHAR2(50)">
+                    <description>Delivery route</description>
+                </column>
+                <column name="outstanding_balance" type="NUMBER(15,2)" default="0">
+                    <description>Current outstanding balance</description>
+                </column>
+                <column name="credit_limit" type="NUMBER(15,2)" default="0">
+                    <description>Credit limit allowed</description>
+                </column>
+                <column name="tax_percentage" type="NUMBER(5,2)" default="0">
+                    <description>Tax percentage applicable</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation date</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_cust_code" columns="cust_code, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_cust_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_customers" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             SUPPLIERS TABLE
+             ======================================== -->
+        <table name="suppliers">
+            <description>Supplier master data</description>
+            <columns>
+                <column name="supplier_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique supplier identifier</description>
+                </column>
+                <column name="supplier_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Supplier code</description>
+                </column>
+                <column name="supplier_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Supplier name</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code this supplier belongs to</description>
+                </column>
+                <column name="address" type="VARCHAR2(200)">
+                    <description>Supplier address</description>
+                </column>
+                <column name="city" type="VARCHAR2(50)">
+                    <description>Supplier city</description>
+                </column>
+                <column name="phone" type="VARCHAR2(20)">
+                    <description>Supplier phone number</description>
+                </column>
+                <column name="contact_person" type="VARCHAR2(100)">
+                    <description>Contact person name</description>
+                </column>
+                <column name="outstanding_balance" type="NUMBER(15,2)" default="0">
+                    <description>Current outstanding balance</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation date</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_supplier_code" columns="supplier_code, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_supplier_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_suppliers" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             CATEGORIES TABLE
+             ======================================== -->
+        <table name="categories">
+            <description>Product categories</description>
+            <columns>
+                <column name="category_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique category identifier</description>
+                </column>
+                <column name="category_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Category code</description>
+                </column>
+                <column name="category_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Category name</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code this category belongs to</description>
+                </column>
+                <column name="description" type="VARCHAR2(200)">
+                    <description>Category description</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation date</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_category_code" columns="category_code, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_category_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_categories" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             PRODUCTS TABLE
+             ======================================== -->
+        <table name="products">
+            <description>Product inventory master</description>
+            <columns>
+                <column name="prod_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique product identifier</description>
+                </column>
+                <column name="prod_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Product code</description>
+                </column>
+                <column name="prod_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Product name</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code this product belongs to</description>
+                </column>
+                <column name="category_code" type="VARCHAR2(20)">
+                    <description>Category code this product belongs to</description>
+                </column>
+                <column name="unit_price" type="NUMBER(15,2)" default="0">
+                    <description>Unit selling price</description>
+                </column>
+                <column name="current_stock" type="NUMBER(15,2)" default="0">
+                    <description>Current stock quantity</description>
+                </column>
+                <column name="min_stock_level" type="NUMBER(15,2)" default="0">
+                    <description>Minimum stock level threshold</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation date</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_prod_code" columns="prod_code, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_prod_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_products" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             EXPENSE HEADS TABLE
+             ======================================== -->
+        <table name="expense_heads">
+            <description>Expense category heads/types</description>
+            <columns>
+                <column name="head_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique expense head identifier</description>
+                </column>
+                <column name="head_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Expense head code</description>
+                </column>
+                <column name="head_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Expense head name</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code this expense head belongs to</description>
+                </column>
+                <column name="description" type="VARCHAR2(200)">
+                    <description>Expense head description</description>
+                </column>
+                <column name="is_active" type="CHAR(1)" default="Y">
+                    <description>Active status (Y/N)</description>
+                    <constraint type="CHECK">is_active IN ('Y', 'N')</constraint>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation date</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_head_code" columns="head_code, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_head_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_expense_heads" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             SALES INVOICES TABLE
+             ======================================== -->
+        <table name="sales_invoices">
+            <description>Sales invoice headers</description>
+            <columns>
+                <column name="inv_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique invoice identifier</description>
+                </column>
+                <column name="inv_number" type="VARCHAR2(50)" nullable="false">
+                    <description>Invoice number</description>
+                </column>
+                <column name="inv_date" type="DATE" nullable="false">
+                    <description>Invoice date</description>
+                </column>
+                <column name="cust_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Customer code</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="sub_total" type="NUMBER(15,2)" default="0">
+                    <description>Subtotal before discounts and tax</description>
+                </column>
+                <column name="discount_amount" type="NUMBER(15,2)" default="0">
+                    <description>Total discount amount</description>
+                </column>
+                <column name="tax_amount" type="NUMBER(15,2)" default="0">
+                    <description>Total tax amount</description>
+                </column>
+                <column name="total_amount" type="NUMBER(15,2)" default="0">
+                    <description>Grand total amount</description>
+                </column>
+                <column name="balance_due" type="NUMBER(15,2)" default="0">
+                    <description>Outstanding balance due</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this invoice</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Invoice creation timestamp</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_inv_number" columns="inv_number, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_inv_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_sales_invoices" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             SALES INVOICE ITEMS TABLE
+             ======================================== -->
+        <table name="sales_invoice_items">
+            <description>Line items for sales invoices</description>
+            <columns>
+                <column name="item_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique item identifier</description>
+                </column>
+                <column name="inv_id" type="NUMBER" nullable="false">
+                    <description>Invoice ID this item belongs to</description>
+                </column>
+                <column name="prod_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Product code</description>
+                </column>
+                <column name="quantity" type="NUMBER(15,2)" nullable="false">
+                    <description>Quantity sold</description>
+                </column>
+                <column name="unit_price" type="NUMBER(15,2)" nullable="false">
+                    <description>Unit price at time of sale</description>
+                </column>
+                <column name="discount_percent" type="NUMBER(15,2)" default="0">
+                    <description>Discount percentage on this item</description>
+                </column>
+                <column name="line_total" type="NUMBER(15,2)" nullable="false">
+                    <description>Line total amount</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_item_inv" column="inv_id" references_table="sales_invoices" references_column="inv_id"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_sales_invoice_items" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             SALES RETURNS TABLE
+             ======================================== -->
+        <table name="sales_returns">
+            <description>Sales return headers</description>
+            <columns>
+                <column name="return_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique return identifier</description>
+                </column>
+                <column name="return_number" type="VARCHAR2(50)" nullable="false">
+                    <description>Return document number</description>
+                </column>
+                <column name="return_date" type="DATE" nullable="false">
+                    <description>Date of return</description>
+                </column>
+                <column name="original_inv_number" type="VARCHAR2(50)">
+                    <description>Original invoice number being returned</description>
+                </column>
+                <column name="cust_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Customer code</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="sub_total" type="NUMBER(15,2)" default="0">
+                    <description>Subtotal of returned items</description>
+                </column>
+                <column name="discount_amount" type="NUMBER(15,2)" default="0">
+                    <description>Total discount amount</description>
+                </column>
+                <column name="tax_amount" type="NUMBER(15,2)" default="0">
+                    <description>Total tax amount</description>
+                </column>
+                <column name="total_amount" type="NUMBER(15,2)" default="0">
+                    <description>Grand total return amount</description>
+                </column>
+                <column name="reason_for_return" type="VARCHAR2(500)">
+                    <description>Reason for the return</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this return</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Return creation timestamp</description>
+                </column>
+            </columns>
+            <sequences>
+                <sequence name="seq_sales_returns" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             SALES RETURN ITEMS TABLE
+             ======================================== -->
+        <table name="sales_return_items">
+            <description>Line items for sales returns</description>
+            <columns>
+                <column name="item_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique item identifier</description>
+                </column>
+                <column name="return_id" type="NUMBER" nullable="false">
+                    <description>Return ID this item belongs to</description>
+                </column>
+                <column name="prod_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Product code</description>
+                </column>
+                <column name="quantity_returned" type="NUMBER(15,2)" nullable="false">
+                    <description>Quantity returned</description>
+                </column>
+                <column name="unit_price" type="NUMBER(15,2)" nullable="false">
+                    <description>Unit price</description>
+                </column>
+                <column name="discount_percent" type="NUMBER(15,2)" default="0">
+                    <description>Discount percentage on this item</description>
+                </column>
+                <column name="line_total" type="NUMBER(15,2)" nullable="false">
+                    <description>Line total amount</description>
+                </column>
+                <column name="original_inv_number" type="VARCHAR2(50)">
+                    <description>Original invoice number</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_return_item" column="return_id" references_table="sales_returns" references_column="return_id"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_sales_return_items" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             PURCHASE INVOICES TABLE
+             ======================================== -->
+        <table name="purchase_invoices">
+            <description>Purchase invoice headers</description>
+            <columns>
+                <column name="inv_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique invoice identifier</description>
+                </column>
+                <column name="inv_number" type="VARCHAR2(50)" nullable="false">
+                    <description>Internal invoice number</description>
+                </column>
+                <column name="supplier_inv_number" type="VARCHAR2(50)">
+                    <description>Supplier's invoice number</description>
+                </column>
+                <column name="inv_date" type="DATE" nullable="false">
+                    <description>Invoice date</description>
+                </column>
+                <column name="supplier_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Supplier code</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="sub_total" type="NUMBER(15,2)" default="0">
+                    <description>Subtotal before discounts and tax</description>
+                </column>
+                <column name="discount_amount" type="NUMBER(15,2)" default="0">
+                    <description>Total discount amount</description>
+                </column>
+                <column name="tax_amount" type="NUMBER(15,2)" default="0">
+                    <description>Total tax amount</description>
+                </column>
+                <column name="total_amount" type="NUMBER(15,2)" default="0">
+                    <description>Grand total amount</description>
+                </column>
+                <column name="balance_due" type="NUMBER(15,2)" default="0">
+                    <description>Outstanding balance due</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this invoice</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Invoice creation timestamp</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_purchase_inv" columns="inv_number, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_purchase_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_purchase_invoices" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             PURCHASE INVOICE ITEMS TABLE
+             ======================================== -->
+        <table name="purchase_invoice_items">
+            <description>Line items for purchase invoices</description>
+            <columns>
+                <column name="item_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique item identifier</description>
+                </column>
+                <column name="inv_id" type="NUMBER" nullable="false">
+                    <description>Invoice ID this item belongs to</description>
+                </column>
+                <column name="prod_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Product code</description>
+                </column>
+                <column name="quantity" type="NUMBER(15,2)" nullable="false">
+                    <description>Quantity purchased</description>
+                </column>
+                <column name="unit_price" type="NUMBER(15,2)" nullable="false">
+                    <description>Unit purchase price</description>
+                </column>
+                <column name="discount_percent" type="NUMBER(15,2)" default="0">
+                    <description>Discount percentage on this item</description>
+                </column>
+                <column name="line_total" type="NUMBER(15,2)" nullable="false">
+                    <description>Line total amount</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_purchase_item_inv" column="inv_id" references_table="purchase_invoices" references_column="inv_id"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_purchase_invoice_items" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             PAYMENT RECEIPTS TABLE
+             ======================================== -->
+        <table name="payment_receipts">
+            <description>Customer payment receipts</description>
+            <columns>
+                <column name="receipt_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique receipt identifier</description>
+                </column>
+                <column name="receipt_number" type="VARCHAR2(50)" nullable="false">
+                    <description>Receipt number</description>
+                </column>
+                <column name="receipt_date" type="DATE" nullable="false">
+                    <description>Receipt date</description>
+                </column>
+                <column name="cust_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Customer code</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="total_amount" type="NUMBER(15,2)" nullable="false">
+                    <description>Total payment amount received</description>
+                </column>
+                <column name="payment_mode" type="VARCHAR2(20)" default="CASH">
+                    <description>Payment mode (CASH/BANK/CHEQUE)</description>
+                </column>
+                <column name="reference_no" type="VARCHAR2(50)">
+                    <description>Reference number (cheque/transaction)</description>
+                </column>
+                <column name="bank_name" type="VARCHAR2(100)">
+                    <description>Bank name if applicable</description>
+                </column>
+                <column name="description" type="VARCHAR2(200)">
+                    <description>Payment description/notes</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this receipt</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Receipt creation timestamp</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_receipt" columns="receipt_number, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_receipt_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_payment_receipts" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             SUPPLIER PAYMENTS TABLE
+             ======================================== -->
+        <table name="supplier_payments">
+            <description>Payments made to suppliers</description>
+            <columns>
+                <column name="payment_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique payment identifier</description>
+                </column>
+                <column name="payment_date" type="DATE" nullable="false">
+                    <description>Payment date</description>
+                </column>
+                <column name="supplier_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Supplier code</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(10)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="invoice_no" type="VARCHAR2(50)">
+                    <description>Invoice number being paid</description>
+                </column>
+                <column name="payment_amount" type="NUMBER(15,2)" nullable="false">
+                    <description>Payment amount</description>
+                    <constraint type="CHECK">payment_amount > 0</constraint>
+                </column>
+                <column name="payment_mode" type="VARCHAR2(20)" default="CASH">
+                    <description>Payment mode (CASH/BANK/CHEQUE)</description>
+                </column>
+                <column name="remarks" type="VARCHAR2(500)">
+                    <description>Payment remarks/notes</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this payment</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Payment creation timestamp</description>
+                </column>
+            </columns>
+            <indexes>
+                <index name="idx_sp_supplier" columns="supplier_code, comp_code"/>
+                <index name="idx_sp_date" columns="payment_date"/>
+                <index name="idx_sp_company" columns="comp_code"/>
+            </indexes>
+            <sequences>
+                <sequence name="seq_supplier_payments" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             EXPENSES TABLE
+             ======================================== -->
+        <table name="expenses">
+            <description>Business expense transactions</description>
+            <columns>
+                <column name="expense_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique expense identifier</description>
+                </column>
+                <column name="head_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Expense head code</description>
+                </column>
+                <column name="amount" type="NUMBER(15,2)" nullable="false">
+                    <description>Expense amount</description>
+                </column>
+                <column name="remarks" type="VARCHAR2(200)">
+                    <description>Expense remarks/description</description>
+                </column>
+                <column name="expense_date" type="DATE" nullable="false">
+                    <description>Expense date</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this expense</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Expense creation timestamp</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_expense_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_expenses" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             DISCOUNT VOUCHERS TABLE
+             ======================================== -->
+        <table name="discount_vouchers">
+            <description>Customer discount vouchers</description>
+            <columns>
+                <column name="discount_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique discount voucher identifier</description>
+                </column>
+                <column name="voucher_number" type="VARCHAR2(50)" nullable="false">
+                    <description>Voucher number</description>
+                </column>
+                <column name="voucher_date" type="DATE" nullable="false">
+                    <description>Voucher date</description>
+                </column>
+                <column name="cust_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Customer code</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="discount_amount" type="NUMBER(15,2)" nullable="false">
+                    <description>Discount amount granted</description>
+                </column>
+                <column name="reason" type="VARCHAR2(200)">
+                    <description>Reason for discount</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this voucher</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Voucher creation timestamp</description>
+                </column>
+            </columns>
+            <constraints>
+                <unique_key name="uk_discount" columns="voucher_number, comp_code"/>
+            </constraints>
+            <foreign_keys>
+                <foreign_key name="fk_discount_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_discount_vouchers" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             LOAN TAKEN TABLE
+             ======================================== -->
+        <table name="loan_taken">
+            <description>Loans taken from parties</description>
+            <columns>
+                <column name="loan_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique loan identifier</description>
+                </column>
+                <column name="party_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Name of party giving loan</description>
+                </column>
+                <column name="amount" type="NUMBER(15,2)" nullable="false">
+                    <description>Loan amount</description>
+                </column>
+                <column name="loan_date" type="DATE" nullable="false">
+                    <description>Date loan was taken</description>
+                </column>
+                <column name="remarks" type="VARCHAR2(200)">
+                    <description>Loan remarks/terms</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation timestamp</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_loan_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_loan_taken" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             LOAN RETURN TABLE
+             ======================================== -->
+        <table name="loan_return">
+            <description>Loan repayments</description>
+            <columns>
+                <column name="return_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique return identifier</description>
+                </column>
+                <column name="party_name" type="VARCHAR2(100)" nullable="false">
+                    <description>Name of party to whom repaying</description>
+                </column>
+                <column name="amount" type="NUMBER(15,2)" nullable="false">
+                    <description>Repayment amount</description>
+                </column>
+                <column name="return_date" type="DATE" nullable="false">
+                    <description>Date of repayment</description>
+                </column>
+                <column name="remarks" type="VARCHAR2(200)">
+                    <description>Repayment remarks</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation timestamp</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_return_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_loan_return" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             OPENING CASH BALANCE TABLE
+             ======================================== -->
+        <table name="opening_cash_balance">
+            <description>Daily opening cash balance entries</description>
+            <columns>
+                <column name="balance_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique balance record identifier</description>
+                </column>
+                <column name="comp_code" type="VARCHAR2(20)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="balance_date" type="DATE" nullable="false">
+                    <description>Date of opening balance</description>
+                </column>
+                <column name="opening_balance" type="NUMBER(15,2)" default="0">
+                    <description>Opening cash balance amount</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this record</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Record creation timestamp</description>
+                </column>
+            </columns>
+            <foreign_keys>
+                <foreign_key name="fk_balance_comp" column="comp_code" references_table="companies" references_column="comp_code"/>
+            </foreign_keys>
+            <sequences>
+                <sequence name="seq_opening_balance" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+        <!-- ========================================
+             CASH BALANCE TABLE
+             ======================================== -->
+        <table name="cash_balance">
+            <description>Cash transaction ledger for tracking cash flow</description>
+            <columns>
+                <column name="trans_id" type="NUMBER" primary_key="true" nullable="false">
+                    <description>Unique transaction identifier</description>
+                </column>
+                <column name="trans_date" type="DATE" nullable="false">
+                    <description>Transaction date</description>
+                </column>
+                <column name="trans_type" type="VARCHAR2(50)" nullable="false">
+                    <description>Transaction type (e.g., SALES, PURCHASE, EXPENSE, etc.)</description>
+                </column>
+                <column name="description" type="VARCHAR2(500)">
+                    <description>Transaction description</description>
+                </column>
+                <column name="debit_amount" type="NUMBER(15,2)" default="0">
+                    <description>Debit amount (money in)</description>
+                    <constraint type="CHECK">debit_amount >= 0</constraint>
+                </column>
+                <column name="credit_amount" type="NUMBER(15,2)" default="0">
+                    <description>Credit amount (money out)</description>
+                    <constraint type="CHECK">credit_amount >= 0</constraint>
+                </column>
+                <column name="comp_code" type="VARCHAR2(10)" nullable="false">
+                    <description>Company code</description>
+                </column>
+                <column name="created_by" type="VARCHAR2(50)">
+                    <description>User who created this transaction</description>
+                </column>
+                <column name="created_date" type="DATE" default="SYSDATE">
+                    <description>Transaction creation timestamp</description>
+                </column>
+            </columns>
+            <sequences>
+                <sequence name="seq_cash_balance" start_with="1" increment_by="1"/>
+            </sequences>
+        </table>
+
+    </schema>
+</database>
